@@ -4,7 +4,7 @@ const { parseCsv } = require("./csv");
 const { badFile: createError } = require("./errors");
 const GAS_CSV_HEADER = "osm_id,google_place_id,name,name_km,brand,operator,lat,lng,fuel_types,hours,phone,address,needs_review";
 const optionalText = (max = 500) => z.preprocess(
-  (v) => String(v ?? "").trim() || null,
+  (v) => String(v ?? "").trim().replace(/^'(?=[=+\-@])/, "") || null,
   z.string().max(max, "a text field is too long").nullable()
 );
 const gasStationSchema = z.object({

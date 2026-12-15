@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-An EV charging station map for Cambodia: 104 stations, filterable by plug type and hours, with live "near me" tracking. It is two independent npm projects with no root `package.json` (the git repository sits at the project root):
+PPI Care: one site for drivers in Cambodia with three tools: a charge-and-fuel map (EV and gas stations, filterable, with live "near me" tracking), AutoDoctor (repair price check and used-car value) and, later, MediGuide. The 104 EV stations in the seed file have grown with admin imports. It is two independent npm projects with no root `package.json` (the git repository sits at the project root):
 
-- `server/` — read-only Express 5 + Prisma 6 JSON API on Neon Postgres (CommonJS).
+- `server/` — Express 5 + Prisma 6 JSON API on Neon Postgres (CommonJS). Public endpoints are read-only; only `/api/admin` writes, behind a sign-in.
 - `client/` — React 19 + Vite + Tailwind v3 + react-leaflet front end (ES modules).
 
 Each folder has its own `AGENTS.md` with detailed conventions, gotchas and design rules. Read the one for the folder you are working in before changing it.
@@ -21,6 +21,8 @@ npm install && npx prisma generate
 npm run dev                    # nodemon src/server.js
 npx prisma migrate dev         # needs DATABASE_URL in server/.env
 npm run import:stations        # upsert the 104 stations from data/stations.geojson
+npm run import:autodoctor      # upsert the AutoDoctor sample tables from data/*.json
+npm run create:admin           # create or reset an admin login (asks for email and password)
 
 # client/
 npm install
@@ -53,6 +55,7 @@ Design: `docs/superpowers/specs/2026-12-15-autodoctor-design.md`; plan: `docs/su
 - The client uses react-router: `/` home page (`pages/Home.jsx`, links to each tool; its map card is a still Leaflet preview with an EV / Gas switch, `components/StationPreview.jsx`, and opens `/map` or `/map?kind=gas`), `/map` map (`pages/MapPage.jsx`), `/autodoctor` page (`pages/AutoDoctor.jsx` with `RepairCheckTab.jsx` and `CarValueTab.jsx`), `/test` Places experiment.
 - Still to do: Khmer voice input, the EN/KH toggle, the 10% pass (needs a table and a verify page), lead capture. MediGuide comes after, with a medical-safety review. The Vertex key belongs to a service account named for n8n and sits in a project that holds PPI's real BigQuery data; prefer a dedicated Vertex-only account before any public launch.
 - Port 7070 on this machine is AnyDesk; do not use it for test servers.
+- **Deploying (Render):** the Vertex key goes in Render's Secret Files (`/etc/secrets/vertex-key.json`) with `GOOGLE_APPLICATION_CREDENTIALS` pointing at it; local `server/.env` needs the full path, because a relative one is resolved from `server/`. Also set `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `NODE_ENV=production`, and the `AI_LIMIT_*` values. The admin cookie is SameSite=Lax, so the site and API must share one site (own domain), not two `onrender.com` hosts.
 
 ## Admin (import/export)
 
@@ -60,6 +63,7 @@ Design: `docs/superpowers/specs/2026-12-15-autodoctor-design.md`; plan: `docs/su
 - `/admin` dashboard, `/admin/ev`, `/admin/gas` (`pages/admin/AdminPage.jsx`, `components/admin/`). API under `/api/admin` (`server/src/modules/admin/`): httpOnly cookie JWT (`JWT_SECRET`), CORS and Origin limited to `FRONTEND_URL`, login rate-limited. Create a login with `npm run create:admin` in `server/`.
 - Import/export rules are ported from the PPI Official Website (`../PPI-Official-Website/server/utils/*Import.ts`, `stationImport.ts`), so its exports import cleanly: preview (dry run) first, match by Google/OSM id then position, never blank stored values. Two changes here: an exact name wins over a similar one, and a claimed station is not offered to a second row.
 - Gas stations live in `gas_stations` (public `GET /api/gas-stations` hides `needsReview`); the map has an EV / Gas switch. Zoomed out below level 15, pins group into numbered bubbles (`StationClusters.jsx`, which only draws stations on screen). The station list shows at most 100 rows.
+- AutoDoctor data import/export (`/admin/car-values`, `/admin/repairs`, `/admin/garages`; `server/src/modules/admin/autodoctor-data.js`, API `/api/admin/autodoctor/:set/...`): CSV or JSON in, CSV or JSON out, preview first, upsert by key (brand+model+years, repair id+severity, garage id), never deletes. Field names match the seed JSON in `server/data`; imported rows are real (`placeholder` false) unless the file says otherwise. The admin page has a sidebar on desktop and a scrolling tab row on phones.
 - No Google Places fetching or sync: stations come in by file only (user request).
 
 ## Non-obvious rules

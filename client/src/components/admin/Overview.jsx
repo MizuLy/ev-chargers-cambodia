@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchStats } from "../../api/admin";
+import { fetchDatasets, fetchStats } from "../../api/admin";
+import { DATASETS } from "./datasets";
 
 const when = (date) => (date ? `Last change ${new Date(date).toLocaleDateString()}` : "Nothing imported yet");
 const PLUGS = { GBT_DC: "GB/T", CCS2: "CCS2", Unknown: "Unknown" };
@@ -42,10 +43,14 @@ function Card({ to, title, total, note, updatedAt, children }) {
 
 export default function Overview({ onError }) {
   const [stats, setStats] = useState(null);
+  const [datasets, setDatasets] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
+    fetchDatasets()
+      .then((d) => active && setDatasets(d))
+      .catch(() => {}); // the station cards report any error
     fetchStats()
       .then((s) => active && setStats(s))
       .catch((e) => {
@@ -76,6 +81,15 @@ export default function Overview({ onError }) {
       >
         <Bars counts={gas.byBrand} total={gas.total} />
       </Card>
+      <div className="grid gap-3 sm:grid-cols-3 md:col-span-2">
+        {datasets.map((d) => (
+          <Link key={d.set} to={`/admin/${d.set}`} className="rounded-[28px] bg-white p-5 text-ink no-underline hover:bg-primaryTint">
+            <span className="block text-sm text-muted">{DATASETS[d.set]?.title}</span>
+            <span className="block font-display text-4xl font-extrabold">{d.total}</span>
+            <span className="block text-sm text-muted">{d.sample ? `${d.sample} sample rows` : "All real data"}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
