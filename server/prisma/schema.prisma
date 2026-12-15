@@ -17,9 +17,108 @@ model EvStation {
   open24h    Boolean  @default(false)
   hoursText  String?
   source     String   @default("mef")
+  // from the admin import (same columns as the PPI website)
+  googlePlaceId  String?  @unique
+  osmId          String?  @unique
+  ownName        String?
+  operator       String?
+  chargerType    String?
+  powerKw        Float?
+  priceKhrPerKwh Float?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   @@index([latitude, longitude])
   @@map("ev_stations")
+}
+
+// AutoDoctor reference data. `placeholder` rows are sample figures, not real PPI data.
+model UsedCarValue {
+  id           Int      @id @default(autoincrement())
+  brand        String
+  model        String
+  yearFrom     Int
+  yearTo       Int
+  marketMinUsd Int
+  marketMaxUsd Int
+  placeholder  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([brand, model, yearFrom, yearTo])
+  @@map("used_car_values")
+}
+
+enum Severity {
+  MINOR
+  MODERATE
+  MAJOR
+}
+
+model RepairBenchmark {
+  id                 Int      @id @default(autoincrement())
+  slug               String
+  severity           Severity @default(MODERATE)
+  car                String
+  repair             String
+  fairMinUsd         Int
+  fairMaxUsd         Int
+  overchargeAboveUsd Int
+  models             String[] @default([])
+  placeholder        Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([slug, severity])
+  @@map("repair_benchmarks")
+}
+
+model PartnerGarage {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique
+  name         String
+  khan         String
+  latitude     Float
+  longitude    Float
+  phone        String
+  evCertified  Boolean  @default(false)
+  servesNormal Boolean  @default(true)
+  placeholder  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("partner_garages")
+}
+
+model GasStation {
+  id            Int      @id @default(autoincrement())
+  osmId         String?  @unique
+  googlePlaceId String?  @unique
+  name          String
+  ownName       String?
+  nameKm        String?
+  brand         String?
+  operator      String?
+  latitude      Float
+  longitude     Float
+  hoursText     String?
+  fuelTypes     String[] @default([])
+  phone         String?
+  address       String?
+  needsReview   Boolean  @default(false)
+  source        String   @default("import")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([latitude, longitude])
+  @@map("gas_stations")
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admin_users")
 }

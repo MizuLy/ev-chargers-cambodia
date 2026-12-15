@@ -1,0 +1,83 @@
+const { listModels, carValue, hasModel } = require("./autodoctor.service");
+const { diagnose } = require("./repair.service");
+const { nearestGarages } = require("./garage.service");
+const { listRepairs, quickCheck } = require("./repair-catalog.service");
+
+const PHNOM_PENH = { lat: 11.5564, lng: 104.9282 };
+
+// the user's position when it is a real pair of numbers, otherwise central Phnom Penh
+const parseWhere = (src = {}) => {
+  const lat = Number(src.lat);
+  const lng = Number(src.lng);
+  return src.lat && src.lng && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : PHNOM_PENH;
+};
+
+const carModelsHandler = async (req, res) => {
+  res.json(await listModels());
+};
+
+const carValueHandler = async (req, res) => {
+  const { model, condition = "normal" } = req.query;
+  const year = Number(req.query.year);
+  if (!model || !req.query.year || !Number.isInteger(year)) {
+    return res.status(400).json({ error: "model and a whole-number year are required" });
+  }
+  if (condition !== "clean" && condition !== "normal") {
+    return res.status(400).json({ error: "condition must be clean or normal" });
+  }
+  const result = await carValue(model, year, condition);
+  if (!result) {
+    const error = (await hasModel(model))
+      ? `No benchmark for ${model} in ${year}`
+      : `No benchmark for ${model} yet`;
+    return res.status(404).json({ error });
+  }
+  res.json(result);
+};
+
+const diagnoseHandler = async (req, res) => {
+  const text = String(req.body?.text || "").trim().slice(0, 300);
+  const file = req.file;
+  if (!text && !file) {
+    return res.status(400).json({ error: "Send a photo or a short description" });
+  }
+  const car = String(req.body?.car || "").trim().slice(0, 60);
+  const where = parseWhere(req.body);
+
+  let result;
+  try {
+    result = await diagnose({
+      text,
+      car,
+      image: file && { buffer: file.buffer, mimeType: file.mimetype },
+    });
+  } catch (e) {
+    if (e.message !== "bad-model-output") console.error("diagnose failed:", e.message);
+    return res.status(502).json({ error: "Could not get an answer right now. Please try again." });
+  }
+  if (result.notCar) {
+    return res.status(422).json({ error: "That does not look like a car problem. Try another photo or description." });
+  }
+  if (result.writeOff) return res.json({ writeOff: true, diagnosis: result.diagnosis });
+  if (result.notPriced) {
+    return res.status(422).json({ error: "We could not find a repair to price. Describe the problem, for example: rear bumper scratch." });
+  }
+  res.json({ ...result, garages: await nearestGarages(where.lat, where.lng, result.diagnosis.isEv) });
+};
+
+const repairsHandler = async (req, res) => {
+  if (!req.query.model) return res.status(400).json({ error: "model is required" });
+  const repairs = await listRepairs(String(req.query.model));
+  if (!repairs) return res.status(404).json({ error: `No benchmark for ${req.query.model} yet` });
+  res.json(repairs);
+};
+
+const quickCheckHandler = async (req, res) => {
+  const { model, repair } = req.query;
+  if (!model || !repair) return res.status(400).json({ error: "model and repair are required" });
+  const result = await quickCheck(String(model), String(repair), parseWhere(req.query));
+  if (!result) return res.status(404).json({ error: "That repair is not listed for this car" });
+  res.json(result);
+};
+
+module.exports = { carModelsHandler, carValueHandler, diagnoseHandler, repairsHandler, quickCheckHandler };

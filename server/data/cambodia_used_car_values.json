@@ -1,0 +1,9 @@
+[
+  { "brand": "Toyota", "model": "Prius", "year": "2010-2012", "market_min_usd": 12500, "market_max_usd": 15500, "placeholder": true },
+  { "brand": "Toyota", "model": "Prius", "year": "2013-2015", "market_min_usd": 15500, "market_max_usd": 19000, "placeholder": true },
+  { "brand": "Lexus", "model": "RX330", "year": "2004-2006", "market_min_usd": 18500, "market_max_usd": 23500, "placeholder": true },
+  { "brand": "Lexus", "model": "RX350", "year": "2010-2013", "market_min_usd": 28000, "market_max_usd": 36000, "placeholder": true },
+  { "brand": "Toyota", "model": "Hilux Revo", "year": "2019-2022", "market_min_usd": 31000, "market_max_usd": 39000, "placeholder": true },
+  { "brand": "Ford", "model": "Ranger Wildtrak", "year": "2019-2022", "market_min_usd": 29000, "market_max_usd": 37000, "placeholder": true },
+  { "brand": "BYD", "model": "Atto 3", "year": "2023-2025", "market_min_usd": 26000, "market_max_usd": 33000, "placeholder": true }
+]

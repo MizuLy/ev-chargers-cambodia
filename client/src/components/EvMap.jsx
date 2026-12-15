@@ -10,9 +10,10 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import FilterBar from "./FilterBar";
+import StationClusters from "./StationClusters";
 import StationList from "./StationList";
 import StationPopup from "./StationPopup";
-import { distanceKm, markerColor } from "../utils/stations";
+import { GAS_BRANDS, distanceKm, isOpen24h, stationColor } from "../utils/stations";
 
 const REFRESH_NEARBY_KM = 0.2;
 // south-west and north-east corners: Cambodia plus a margin, so the map can't be dragged off to the rest of the world
@@ -88,7 +89,7 @@ const StationMarker = memo(function StationMarker({ station: s, selected, onPick
     <Marker
       ref={(el) => setRef(s.id, el)}
       position={position}
-      icon={pinIcon(markerColor(s.connectors), selected)}
+      icon={pinIcon(stationColor(s), selected)}
       zIndexOffset={selected ? 500 : 0}
       keyboard={false}
       eventHandlers={handlers}
@@ -102,8 +103,8 @@ const StationMarker = memo(function StationMarker({ station: s, selected, onPick
 
 // `location` is the live position ({ pos, accuracy, status, retry }) and `place` its name, both owned by the page
 // shell so the navbar can show them too
-export default function EvMap({ stations: all, loadError, location, place }) {
-  const [plug, setPlug] = useState("");
+export default function EvMap({ kind, onKind, stations: all, loadError, location, place }) {
+  const [plug, setPlug] = useState(""); // EV: a plug type; gas: a brand or "Other"
   const [only24h, setOnly24h] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
@@ -133,8 +134,8 @@ export default function EvMap({ stations: all, loadError, location, place }) {
     const q = query.trim().toLowerCase();
     const list = all.filter(
       (s) =>
-        (!plug || s.connectors.includes(plug)) &&
-        (!only24h || s.open24h) &&
+        (!plug || (kind === "ev" ? s.connectors.includes(plug) : plug === "Other" ? !GAS_BRANDS[s.brand] : s.brand === plug)) &&
+        (!only24h || isOpen24h(s)) &&
         (!q || s.name.toLowerCase().includes(q)),
     );
     if (!origin) return list;
@@ -142,7 +143,7 @@ export default function EvMap({ stations: all, loadError, location, place }) {
       .map((s) => ({ ...s, distanceKm: distanceKm(origin, [s.latitude, s.longitude]) }))
       .sort((a, b) => a.distanceKm - b.distanceKm)
       .slice(0, NEARBY_COUNT);
-  }, [all, plug, only24h, query, origin]);
+  }, [all, kind, plug, only24h, query, origin]);
 
   const setMarkerRef = useCallback((id, el) => {
     markers.current[id] = el;
@@ -169,8 +170,10 @@ export default function EvMap({ stations: all, loadError, location, place }) {
   return (
     // phone: filters on top, map in the middle, station list as a bottom sheet
     // desktop: filters and list stacked in the left column, map on the right
-    <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] md:grid-cols-[clamp(340px,36%,520px)_1fr] md:grid-rows-[auto_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] md:grid-cols-[clamp(340px,34%,460px)_1fr] md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-3 md:px-3 md:pb-3">
       <FilterBar
+        kind={kind}
+        onKind={onKind}
         plug={plug}
         setPlug={setPlug}
         only24h={only24h}
@@ -184,7 +187,7 @@ export default function EvMap({ stations: all, loadError, location, place }) {
         error={loadError}
       />
 
-      <div className="relative isolate min-h-0 md:col-start-2 md:row-span-2 md:row-start-1">
+      <div className="relative isolate min-h-0 md:col-start-2 md:row-span-2 md:row-start-1 md:overflow-hidden md:rounded-[28px]">
         <MapContainer
           center={[11.5564, 104.9282]}
           zoom={12}
@@ -223,15 +226,13 @@ export default function EvMap({ stations: all, loadError, location, place }) {
             </>
           )}
   
-          {visible.map((s) => (
-            <StationMarker
-              key={s.id}
-              station={s}
-              selected={selected?.id === s.id}
-              onPick={setSelected}
-              setRef={setMarkerRef}
-            />
-          ))}
+          <StationClusters
+            stations={visible}
+            selectedId={selected?.id}
+            renderPin={(s) => (
+              <StationMarker key={s.id} station={s} selected={selected?.id === s.id} onPick={setSelected} setRef={setMarkerRef} />
+            )}
+          />
         </MapContainer>
       </div>
 

@@ -1,6 +1,6 @@
 import { LuClock } from "react-icons/lu";
 import PlugBadge from "./ui/PlugBadge";
-import { plugColor, plugName } from "../utils/stations";
+import { isGas, isOpen24h, plugColor, plugName } from "../utils/stations";
 
 export default function StationPopup({ station: s }) {
   return (
@@ -9,12 +9,19 @@ export default function StationPopup({ station: s }) {
         <h2 className="m-0 pr-7 text-base font-bold leading-snug text-ink">{s.name}</h2>
 
         <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted">
-          <LuClock size={14} className={s.open24h ? "text-primaryDark" : "text-muted"} aria-hidden="true" />
-          {s.open24h ? "Open 24 hours" : s.hoursText || "Hours unknown"}
+          <LuClock size={14} className={isOpen24h(s) ? "text-primaryDark" : "text-muted"} aria-hidden="true" />
+          {isOpen24h(s) ? "Open 24 hours" : s.hoursText || "Hours unknown"}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {s.connectors.length ? (
+          {isGas(s) ? (
+            <span className="text-xs font-semibold text-ink">
+              {[s.brand || "Brand not listed", ...s.fuelTypes].join(" · ")}
+              {[s.address, s.phone].filter(Boolean).map((line) => (
+                <span key={line} className="mt-1 block font-normal text-muted">{line}</span>
+              ))}
+            </span>
+          ) : s.connectors.length ? (
             s.connectors.map((c) => (
               <span
                 key={c}

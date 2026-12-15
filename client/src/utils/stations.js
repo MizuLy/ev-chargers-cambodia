@@ -1,3 +1,23 @@
+// gas brand colors and filters, as on the PPI website
+export const GAS_BRANDS = {
+  Tela: "#D9480F",
+  Sokimex: "#1C5FB8",
+  TotalEnergies: "#C2255C",
+  LHR: "#2B8A3E",
+  PTT: "#0B7285",
+  Caltex: "#7048A8",
+};
+export const GAS_OTHER_COLOR = "#6B7570";
+
+export const isGas = (s) => Array.isArray(s.fuelTypes);
+
+export const isOpen24h = (s) =>
+  isGas(s) ? /^(24\/7|(mo-su )?00:00-(00:00|23:59|24:00))$/i.test((s.hoursText || "").trim()) : s.open24h;
+
+export const stationColor = (s) => (isGas(s) ? GAS_BRANDS[s.brand] || GAS_OTHER_COLOR : markerColor(s.connectors));
+
+export const stationKind = (s) => (isGas(s) ? s.brand || "Brand not listed" : plugLabel(s.connectors));
+
 export const PLUG_FILTERS = [
   { label: "All plugs", plug: "" },
   { label: "GB/T", plug: "GBT_DC" },

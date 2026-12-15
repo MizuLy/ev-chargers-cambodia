@@ -22,7 +22,7 @@ Read-only: do not add create, update or delete endpoints unless asked.
 
 ## Data & Database
 
-- One model, `EvStation`, mapped to `ev_stations`: `id`, `externalId` (unique), `name`, `latitude`, `longitude`, `connectors String[]`, `open24h`, `hoursText?`, `source` (default `"mef"`), `createdAt`, `updatedAt`, with an index on `[latitude, longitude]`. There is deliberately no second table.
+- One model, `EvStation`, mapped to `ev_stations`: `id`, `externalId` (unique), `name`, `latitude`, `longitude`, `connectors String[]`, `open24h`, `hoursText?`, `source` (default `"mef"`), `createdAt`, `updatedAt`, with an index on `[latitude, longitude]`. There is deliberately no connector table. The AutoDoctor tool adds three reference tables (`used_car_values`, `repair_benchmarks`, `partner_garages`), seeded by `npm run import:autodoctor` from `data/*.json`; see `src/modules/autodoctor/`.
 - Valid connector values: `TYPE2`, `CCS2`, `CHADEMO`, `GBT_AC`, `GBT_DC`. Source `GB-T` maps to `GBT_DC`. `Unknown` and `CCS/SAE` become an empty array on purpose.
 - `npm run import:stations` runs `scripts/import-stations.js`, which upserts all 104 stations from `data/stations.geojson` by `externalId = mef_${lat}_${lng}_${trimmedName}`, so re-running is safe. Duplicate stations at the same coordinates are kept on purpose (for example both "Krong Stueng Saen" entries). GeoJSON coordinates are `[lng, lat]`. `open24h` is true for `24/7` or `24hrs`, case-insensitive.
 - Expected counts after an import: 104 stations, 99 with `GBT_DC`, 57 with `CCS2`, 85 open 24 hours, 2 with no connectors.

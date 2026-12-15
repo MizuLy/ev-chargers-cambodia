@@ -42,3 +42,17 @@ a.leaflet-popup-close-button:hover { background: #F0F2EC; color: #17231F; }
   opacity: 0.45; animation: you-ping 1.8s ease-out infinite;
 }
 @keyframes you-ping { from { transform: scale(0.6); opacity: 0.55; } to { transform: scale(2.6); opacity: 0; } }
+
+/* home page: one entrance on load (switched off by the reduced-motion rule above) */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+
+/* headings */
+.font-display { font-family: "Bricolage Grotesque", "Noto Sans Khmer", sans-serif; }
+
+/* numbered bubble for stations grouped together when zoomed out */
+.ev-cluster span {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 9999px;
+  background: #3DA398; color: #17231F; border: 3px solid #F6F7F3; font-weight: 700; font-size: 14px;
+  box-shadow: 0 1px 6px rgba(23, 35, 31, 0.35);
+}
