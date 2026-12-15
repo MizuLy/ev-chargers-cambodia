@@ -6,6 +6,9 @@ const { adminOrigins } = require("./modules/admin/auth");
 
 const app = express();
 
+// Behind a host's proxy (Render), read the visitor's own address so rate limits are per person, not shared.
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? (process.env.NODE_ENV === "production" ? 1 : 0)));
+
 // the public API is open to any page; /api/admin only to our own, with its cookie
 const publicCors = cors();
 const adminCors = cors({ origin: adminOrigins(), credentials: true });

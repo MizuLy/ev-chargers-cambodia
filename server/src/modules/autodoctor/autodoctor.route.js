@@ -5,14 +5,24 @@ const { carModelsHandler, carValueHandler, diagnoseHandler, repairsHandler, quic
 
 const router = express.Router();
 
-// the diagnose endpoint calls a paid AI model: keep uploads small and requests rare
-const limiter = rateLimit({
-  windowMs: 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "Too many requests. Please wait a minute." },
-});
+// The diagnose endpoint calls a paid AI model, so it is capped: per visitor per minute and per day,
+// and for everyone together per day (the most it can cost). Change the numbers in .env, then restart.
+// Counts live in memory, so a restart or redeploy starts them again.
+const fromEnv = (name, fallback) => {
+  const n = Number(process.env[name]);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+};
+const DAY_MS = 24 * 60 * 60 * 1000;
+const limit = (windowMs, max, error, extra) =>
+  rateLimit({ windowMs, limit: max, standardHeaders: true, legacyHeaders: false, message: { error }, ...extra });
+
+const aiLimits = [
+  limit(60 * 1000, fromEnv("AI_LIMIT_PER_MINUTE", 5), "Too many requests. Please wait a minute."),
+  limit(DAY_MS, fromEnv("AI_LIMIT_PER_DAY", 30), "You have used today's photo and text checks. Pick a problem from the list, or try again tomorrow."),
+  limit(DAY_MS, fromEnv("AI_LIMIT_DAILY_TOTAL", 300), "Photo and text checks are full for today. Pick a problem from the list instead.", {
+    keyGenerator: () => "everyone",
+  }),
+];
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
@@ -30,6 +40,6 @@ router.get("/car-models", carModelsHandler);
 router.get("/car-value", carValueHandler);
 router.get("/repairs", repairsHandler);
 router.get("/quick-check", quickCheckHandler);
-router.post("/diagnose", limiter, uploadPhoto, diagnoseHandler);
+router.post("/diagnose", aiLimits, uploadPhoto, diagnoseHandler);
 
 module.exports = router;
