@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const API = import.meta.env.VITE_API_BASE;
+import { API } from "../utils/api";
 
 // One shared request per list for the whole app (also survives React StrictMode's double mount in dev).
 const requests = {};

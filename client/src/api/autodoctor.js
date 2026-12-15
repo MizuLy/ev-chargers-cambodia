@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_BASE;
+import { API } from "../utils/api";
 
 async function getJson(path) {
   const res = await fetch(`${API}${path}`);

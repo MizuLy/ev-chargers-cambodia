@@ -26,7 +26,11 @@ router.post("/login", loginLimit, async (req, res) => {
   const password = String(req.body?.password || "").slice(0, 200);
   const user = email ? await prisma.adminUser.findUnique({ where: { email } }) : null;
   const ok = await bcrypt.compare(password, user?.passwordHash || DUMMY_HASH);
-  if (!user || !ok) return res.status(401).json({ error: "Wrong email or password" });
+  if (!user || !ok) {
+    console.log("admin sign-in failed"); // no email or password in the log
+    return res.status(401).json({ error: "Wrong email or password" });
+  }
+  console.log(`admin sign-in ok: ${user.email}`);
   signIn(res, user);
   res.json({ email: user.email });
 });

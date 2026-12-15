@@ -5,7 +5,7 @@ import PlugBadge from "../components/ui/PlugBadge";
 import useLiveLocation from "../hooks/useLiveLocation";
 import { distanceKm } from "../utils/stations";
 
-const API = import.meta.env.VITE_API_BASE;
+import { API } from "../utils/api";
 const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 const PHNOM_PENH = { lat: 11.5564, lng: 104.9282 };
 const CAMBODIA_CENTER = { lat: 12.6, lng: 104.9 };

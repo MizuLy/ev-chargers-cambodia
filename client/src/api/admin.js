@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_BASE;
+import { API } from "../utils/api";
 
 // every admin call sends the sign-in cookie; a 401 means the session is over
 async function request(path, { json, ...options } = {}) {

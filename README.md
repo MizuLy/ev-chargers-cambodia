@@ -114,6 +114,8 @@ Sign in at `/admin`, open a section, and choose **Import file**. You see what wi
 
 Put the Vertex AI key in your host's secret-file feature (on Render: **Environment → Secret Files**) and point `GOOGLE_APPLICATION_CREDENTIALS` at it, for example `/etc/secrets/vertex-key.json`. Never commit the key. The admin sign-in cookie is not sent between two different sites, so serve the website and the API from the same site (for example subdomains of your own domain), not from two separate `onrender.com` addresses.
 
+The website on Vercel passes `/api/*` to the API with `client/vercel.json` (a rewrite, so the browser sees one site and keeps the sign-in cookie). Leave `VITE_API_BASE` unset on Vercel, and set `FRONTEND_URL` on the API to the Vercel address. If the API's address changes, update `client/vercel.json`. On a Render static site, the same rewrite goes under **Redirects/Rewrites**, above the `/*` to `/index.html` rule.
+
 ## Project layout
 
 ```text
