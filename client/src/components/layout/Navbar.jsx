@@ -13,7 +13,9 @@ function LocationChip({ status, place, onRetry }) {
       <p className={base} title={outside ? "All charging stations are in Cambodia" : undefined}>
         {dot}
         <span className="truncate font-semibold">{label}</span>
-        {outside && <span className="hidden shrink-0 text-muted sm:inline">Stations are in Cambodia</span>}
+        {outside && (
+          <span className="hidden shrink-0 text-muted sm:inline">Stations are in Cambodia</span>
+        )}
       </p>
     );
   }
@@ -23,7 +25,9 @@ function LocationChip({ status, place, onRetry }) {
       className={`${base} text-muted`}
       title={status === "denied" ? "Allow location in your browser's site settings" : undefined}
     >
-      <span className="truncate">{status === "denied" ? "Location is off" : "Location unavailable"}</span>
+      <span className="truncate">
+        {status === "denied" ? "Location is off" : "Location unavailable"}
+      </span>
       <button onClick={onRetry} className="shrink-0 font-semibold text-ink underline">
         Try again
       </button>
@@ -34,7 +38,7 @@ function LocationChip({ status, place, onRetry }) {
 export default function Navbar({ status, place, onRetry, onInfo }) {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4">
-      <a href="/" className="flex shrink-0 items-center text-ink no-underline">
+      <a href="http://localhost:3000" className="flex shrink-0 items-center text-ink no-underline">
         <img src="/ppi-logo.png" alt="People & Partners Insurance PLC" className="h-11 w-auto" />
       </a>
       <div className="flex min-w-0 items-center justify-end gap-2">
