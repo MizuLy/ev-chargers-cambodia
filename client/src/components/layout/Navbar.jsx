@@ -1,9 +1,11 @@
-import { LuInfo, LuLocateFixed } from "react-icons/lu";
+import { LuInfo, LuLocateFixed, LuWrench } from "react-icons/lu";
+import { Link } from "react-router-dom";
+import AppHeader from "./AppHeader";
 
 // where the user is, in words, shown at the right of the navbar
 function LocationChip({ status, place, onRetry }) {
   const base =
-    "inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-sm";
+    "inline-flex h-10 min-w-0 max-w-full items-center gap-2 rounded-full bg-white px-3 text-sm md:px-4";
   const dot = <LuLocateFixed size={16} className="shrink-0 text-[#2563EB]" aria-hidden="true" />;
 
   if (status === "tracking") {
@@ -25,7 +27,8 @@ function LocationChip({ status, place, onRetry }) {
       className={`${base} text-muted`}
       title={status === "denied" ? "Allow location in your browser's site settings" : undefined}
     >
-      <span className="truncate">
+      {dot}
+      <span className="hidden truncate sm:inline">
         {status === "denied" ? "Location is off" : "Location unavailable"}
       </span>
       <button onClick={onRetry} className="shrink-0 font-semibold text-ink underline">
@@ -37,22 +40,26 @@ function LocationChip({ status, place, onRetry }) {
 
 export default function Navbar({ status, place, onRetry, onInfo }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4">
-      <a href="http://localhost:3000" className="flex shrink-0 items-center text-ink no-underline">
-        <img src="/ppi-logo.png" alt="People & Partners Insurance PLC" className="h-11 w-auto" />
-      </a>
-      <div className="flex min-w-0 items-center justify-end gap-2">
+    <AppHeader>
         <LocationChip status={status} place={place} onRetry={onRetry} />
+        <Link
+          to="/autodoctor"
+          aria-label="AutoDoctor: fair car prices"
+          title="AutoDoctor"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold text-ink no-underline hover:bg-[#FCEBD0] md:px-4"
+        >
+          <LuWrench size={18} aria-hidden="true" />
+          <span className="hidden md:inline">AutoDoctor</span>
+        </Link>
         <button
           onClick={onInfo}
           aria-label="Plug guide: which plug does my car use?"
           title="Plug guide"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-sm font-medium text-ink hover:border-primary md:px-3"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold text-ink hover:bg-primaryTint md:px-4"
         >
           <LuInfo size={18} aria-hidden="true" />
           <span className="hidden md:inline">Plug guide</span>
         </button>
-      </div>
-    </header>
+    </AppHeader>
   );
 }

@@ -2,10 +2,14 @@ const cors = require("cors");
 const express = require("express");
 
 const routes = require("./routes");
+const { adminOrigins } = require("./modules/admin/auth");
 
 const app = express();
 
-app.use(cors());
+// the public API is open to any page; /api/admin only to our own, with its cookie
+const publicCors = cors();
+const adminCors = cors({ origin: adminOrigins(), credentials: true });
+app.use((req, res, next) => (req.path.startsWith("/api/admin") ? adminCors : publicCors)(req, res, next));
 app.use(express.json());
 
 app.use("/api", routes);

@@ -1,0 +1,440 @@
+[
+  {
+    "id": "bumper-repaint",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Bumper scratch and repaint",
+    "severity": "minor",
+    "fair_min_usd": 35,
+    "fair_max_usd": 50,
+    "overcharge_above_usd": 55,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "bumper-repaint",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Bumper scratch and repaint",
+    "severity": "moderate",
+    "fair_min_usd": 55,
+    "fair_max_usd": 80,
+    "overcharge_above_usd": 95,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "bumper-repaint",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Bumper scratch and repaint",
+    "severity": "major",
+    "fair_min_usd": 100,
+    "fair_max_usd": 145,
+    "overcharge_above_usd": 170,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "bumper-replace",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Full bumper replacement plus paint",
+    "severity": "minor",
+    "fair_min_usd": 85,
+    "fair_max_usd": 125,
+    "overcharge_above_usd": 155,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "bumper-replace",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Full bumper replacement plus paint",
+    "severity": "moderate",
+    "fair_min_usd": 140,
+    "fair_max_usd": 210,
+    "overcharge_above_usd": 260,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "bumper-replace",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Full bumper replacement plus paint",
+    "severity": "major",
+    "fair_min_usd": 250,
+    "fair_max_usd": 380,
+    "overcharge_above_usd": 470,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "hybrid-battery",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Hybrid battery check or reconditioning",
+    "severity": "minor",
+    "fair_min_usd": 110,
+    "fair_max_usd": 210,
+    "overcharge_above_usd": 270,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "hybrid-battery",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Hybrid battery check or reconditioning",
+    "severity": "moderate",
+    "fair_min_usd": 180,
+    "fair_max_usd": 350,
+    "overcharge_above_usd": 450,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "hybrid-battery",
+    "car": "Toyota Prius (2010-2015)",
+    "repair": "Hybrid battery check or reconditioning",
+    "severity": "major",
+    "fair_min_usd": 325,
+    "fair_max_usd": 630,
+    "overcharge_above_usd": 810,
+    "placeholder": true,
+    "models": [
+      "Prius"
+    ]
+  },
+  {
+    "id": "ac-refill",
+    "car": "Most cars",
+    "repair": "A/C gas refill and cooling coil clean",
+    "severity": "minor",
+    "fair_min_usd": 20,
+    "fair_max_usd": 40,
+    "overcharge_above_usd": 55,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "ac-refill",
+    "car": "Most cars",
+    "repair": "A/C gas refill and cooling coil clean",
+    "severity": "moderate",
+    "fair_min_usd": 35,
+    "fair_max_usd": 65,
+    "overcharge_above_usd": 90,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "ac-refill",
+    "car": "Most cars",
+    "repair": "A/C gas refill and cooling coil clean",
+    "severity": "major",
+    "fair_min_usd": 65,
+    "fair_max_usd": 115,
+    "overcharge_above_usd": 160,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "panel-dent",
+    "car": "Lexus RX330 / RX350",
+    "repair": "Door or fender dent repair and repaint (per panel)",
+    "severity": "minor",
+    "fair_min_usd": 40,
+    "fair_max_usd": 65,
+    "overcharge_above_usd": 85,
+    "placeholder": true,
+    "models": [
+      "RX330",
+      "RX350"
+    ]
+  },
+  {
+    "id": "panel-dent",
+    "car": "Lexus RX330 / RX350",
+    "repair": "Door or fender dent repair and repaint (per panel)",
+    "severity": "moderate",
+    "fair_min_usd": 70,
+    "fair_max_usd": 110,
+    "overcharge_above_usd": 140,
+    "placeholder": true,
+    "models": [
+      "RX330",
+      "RX350"
+    ]
+  },
+  {
+    "id": "panel-dent",
+    "car": "Lexus RX330 / RX350",
+    "repair": "Door or fender dent repair and repaint (per panel)",
+    "severity": "major",
+    "fair_min_usd": 125,
+    "fair_max_usd": 200,
+    "overcharge_above_usd": 250,
+    "placeholder": true,
+    "models": [
+      "RX330",
+      "RX350"
+    ]
+  },
+  {
+    "id": "headlight",
+    "car": "Toyota Hilux Revo / Ford Ranger",
+    "repair": "Headlight replacement (one side)",
+    "severity": "minor",
+    "fair_min_usd": 130,
+    "fair_max_usd": 205,
+    "overcharge_above_usd": 250,
+    "placeholder": true,
+    "models": [
+      "Hilux Revo",
+      "Ranger Wildtrak"
+    ]
+  },
+  {
+    "id": "headlight",
+    "car": "Toyota Hilux Revo / Ford Ranger",
+    "repair": "Headlight replacement (one side)",
+    "severity": "moderate",
+    "fair_min_usd": 220,
+    "fair_max_usd": 340,
+    "overcharge_above_usd": 420,
+    "placeholder": true,
+    "models": [
+      "Hilux Revo",
+      "Ranger Wildtrak"
+    ]
+  },
+  {
+    "id": "headlight",
+    "car": "Toyota Hilux Revo / Ford Ranger",
+    "repair": "Headlight replacement (one side)",
+    "severity": "major",
+    "fair_min_usd": 395,
+    "fair_max_usd": 610,
+    "overcharge_above_usd": 755,
+    "placeholder": true,
+    "models": [
+      "Hilux Revo",
+      "Ranger Wildtrak"
+    ]
+  },
+  {
+    "id": "ev-bumper",
+    "car": "BYD Atto 3 / Seal / Dolphin",
+    "repair": "Bumper repaint and parking sensor recalibration",
+    "severity": "minor",
+    "fair_min_usd": 55,
+    "fair_max_usd": 90,
+    "overcharge_above_usd": 120,
+    "placeholder": true,
+    "models": [
+      "Atto 3"
+    ]
+  },
+  {
+    "id": "ev-bumper",
+    "car": "BYD Atto 3 / Seal / Dolphin",
+    "repair": "Bumper repaint and parking sensor recalibration",
+    "severity": "moderate",
+    "fair_min_usd": 90,
+    "fair_max_usd": 150,
+    "overcharge_above_usd": 200,
+    "placeholder": true,
+    "models": [
+      "Atto 3"
+    ]
+  },
+  {
+    "id": "ev-bumper",
+    "car": "BYD Atto 3 / Seal / Dolphin",
+    "repair": "Bumper repaint and parking sensor recalibration",
+    "severity": "major",
+    "fair_min_usd": 160,
+    "fair_max_usd": 270,
+    "overcharge_above_usd": 360,
+    "placeholder": true,
+    "models": [
+      "Atto 3"
+    ]
+  },
+  {
+    "id": "check-engine",
+    "car": "Most cars",
+    "repair": "Check-engine light scan and diagnosis",
+    "severity": "minor",
+    "fair_min_usd": 5,
+    "fair_max_usd": 20,
+    "overcharge_above_usd": 25,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "check-engine",
+    "car": "Most cars",
+    "repair": "Check-engine light scan and diagnosis",
+    "severity": "moderate",
+    "fair_min_usd": 10,
+    "fair_max_usd": 30,
+    "overcharge_above_usd": 45,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "check-engine",
+    "car": "Most cars",
+    "repair": "Check-engine light scan and diagnosis",
+    "severity": "major",
+    "fair_min_usd": 20,
+    "fair_max_usd": 55,
+    "overcharge_above_usd": 80,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "oil-change",
+    "car": "Most cars",
+    "repair": "Engine oil and filter change",
+    "severity": "minor",
+    "fair_min_usd": 15,
+    "fair_max_usd": 30,
+    "overcharge_above_usd": 40,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "oil-change",
+    "car": "Most cars",
+    "repair": "Engine oil and filter change",
+    "severity": "moderate",
+    "fair_min_usd": 25,
+    "fair_max_usd": 50,
+    "overcharge_above_usd": 70,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "oil-change",
+    "car": "Most cars",
+    "repair": "Engine oil and filter change",
+    "severity": "major",
+    "fair_min_usd": 45,
+    "fair_max_usd": 90,
+    "overcharge_above_usd": 125,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "brake-pads",
+    "car": "Most cars",
+    "repair": "Front brake pads replacement",
+    "severity": "minor",
+    "fair_min_usd": 25,
+    "fair_max_usd": 55,
+    "overcharge_above_usd": 70,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "brake-pads",
+    "car": "Most cars",
+    "repair": "Front brake pads replacement",
+    "severity": "moderate",
+    "fair_min_usd": 40,
+    "fair_max_usd": 90,
+    "overcharge_above_usd": 120,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "brake-pads",
+    "car": "Most cars",
+    "repair": "Front brake pads replacement",
+    "severity": "major",
+    "fair_min_usd": 70,
+    "fair_max_usd": 160,
+    "overcharge_above_usd": 215,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "tire-replace",
+    "car": "Most cars",
+    "repair": "One tire replacement plus balancing",
+    "severity": "minor",
+    "fair_min_usd": 35,
+    "fair_max_usd": 70,
+    "overcharge_above_usd": 95,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "tire-replace",
+    "car": "Most cars",
+    "repair": "One tire replacement plus balancing",
+    "severity": "moderate",
+    "fair_min_usd": 60,
+    "fair_max_usd": 120,
+    "overcharge_above_usd": 160,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "tire-replace",
+    "car": "Most cars",
+    "repair": "One tire replacement plus balancing",
+    "severity": "major",
+    "fair_min_usd": 110,
+    "fair_max_usd": 215,
+    "overcharge_above_usd": 290,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "windshield",
+    "car": "Most cars",
+    "repair": "Windshield replacement",
+    "severity": "minor",
+    "fair_min_usd": 90,
+    "fair_max_usd": 170,
+    "overcharge_above_usd": 210,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "windshield",
+    "car": "Most cars",
+    "repair": "Windshield replacement",
+    "severity": "moderate",
+    "fair_min_usd": 150,
+    "fair_max_usd": 280,
+    "overcharge_above_usd": 350,
+    "placeholder": true,
+    "models": []
+  },
+  {
+    "id": "windshield",
+    "car": "Most cars",
+    "repair": "Windshield replacement",
+    "severity": "major",
+    "fair_min_usd": 270,
+    "fair_max_usd": 505,
+    "overcharge_above_usd": 630,
+    "placeholder": true,
+    "models": []
+  }
+]

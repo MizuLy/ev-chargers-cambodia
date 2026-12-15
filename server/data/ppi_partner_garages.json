@@ -1,0 +1,68 @@
+[
+  {
+    "id": "G01",
+    "name": "Sample Garage Toul Kork",
+    "khan": "Toul Kork",
+    "lat": 11.5761,
+    "lng": 104.8986,
+    "phone": "000 000 001",
+    "ev_certified": true,
+    "placeholder": true,
+    "serves_normal": true
+  },
+  {
+    "id": "G02",
+    "name": "Sample Garage BKK1",
+    "khan": "Boeung Keng Kang",
+    "lat": 11.5512,
+    "lng": 104.9245,
+    "phone": "000 000 002",
+    "ev_certified": false,
+    "placeholder": true,
+    "serves_normal": true
+  },
+  {
+    "id": "G03",
+    "name": "Sample Garage Sen Sok",
+    "khan": "Sen Sok",
+    "lat": 11.5882,
+    "lng": 104.8814,
+    "phone": "000 000 003",
+    "ev_certified": true,
+    "placeholder": true,
+    "serves_normal": false
+  },
+  {
+    "id": "G04",
+    "name": "Sample Garage Chbar Ampov",
+    "khan": "Chbar Ampov",
+    "lat": 11.525,
+    "lng": 104.948,
+    "phone": "000 000 004",
+    "ev_certified": false,
+    "placeholder": true,
+    "serves_normal": true
+  },
+  {
+    "id": "G05",
+    "name": "Sample Garage Mean Chey",
+    "khan": "Mean Chey",
+    "lat": 11.519,
+    "lng": 104.918,
+    "phone": "000 000 005",
+    "ev_certified": true,
+    "placeholder": true,
+    "serves_normal": true
+  },
+  {
+    "id": "G06",
+    "name": "Sample Garage Siem Reap",
+    "khan": "Siem Reap",
+    "lat": 13.3633,
+    "lng": 103.8564,
+    "phone": "000 000 006",
+    "ev_certified": false,
+    "placeholder": true,
+    "serves_normal": true
+  }
+]
