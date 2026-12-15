@@ -1,7 +1,13 @@
 const express = require("express");
 const multer = require("multer");
 const { rateLimit } = require("express-rate-limit");
-const { carModelsHandler, carValueHandler, diagnoseHandler, repairsHandler, quickCheckHandler } = require("./autodoctor.controller");
+const {
+  carModelsHandler,
+  carValueHandler,
+  diagnoseHandler,
+  repairsHandler,
+  quickCheckHandler,
+} = require("./autodoctor.controller");
 
 const router = express.Router();
 
@@ -14,14 +20,30 @@ const fromEnv = (name, fallback) => {
 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const limit = (windowMs, max, error, extra) =>
-  rateLimit({ windowMs, limit: max, standardHeaders: true, legacyHeaders: false, message: { error }, ...extra });
+  rateLimit({
+    windowMs,
+    limit: max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error },
+    ...extra,
+  });
 
 const aiLimits = [
   limit(60 * 1000, fromEnv("AI_LIMIT_PER_MINUTE", 5), "Too many requests. Please wait a minute."),
-  limit(DAY_MS, fromEnv("AI_LIMIT_PER_DAY", 30), "You have used today's photo and text checks. Pick a problem from the list, or try again tomorrow."),
-  limit(DAY_MS, fromEnv("AI_LIMIT_DAILY_TOTAL", 300), "Photo and text checks are full for today. Pick a problem from the list instead.", {
-    keyGenerator: () => "everyone",
-  }),
+  limit(
+    DAY_MS,
+    fromEnv("AI_LIMIT_PER_DAY", 30),
+    "You have used today's photo and text checks. Pick a problem from the list, or try again tomorrow.",
+  ),
+  limit(
+    DAY_MS,
+    fromEnv("AI_LIMIT_DAILY_TOTAL", 300),
+    "Photo and text checks are full for today. Pick a problem from the list instead.",
+    {
+      keyGenerator: () => "everyone",
+    },
+  ),
 ];
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -33,7 +55,9 @@ const uploadPhoto = (req, res, next) =>
   upload(req, res, (err) => {
     if (!err) return next();
     const tooBig = err.code === "LIMIT_FILE_SIZE";
-    res.status(400).json({ error: tooBig ? "Photo must be under 5 MB" : "Could not read the photo" });
+    res
+      .status(400)
+      .json({ error: tooBig ? "Photo must be under 5 MB" : "Could not read the photo" });
   });
 
 router.get("/car-models", carModelsHandler);
