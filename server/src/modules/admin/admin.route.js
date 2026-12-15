@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const { prisma } = require("../../libs/prisma");
 const { signIn, signOut, sameSiteOnly, requireAdmin } = require("./auth");
 const stations = require("./stations.service");
+const carData = require("./autodoctor-data");
 
 const router = express.Router();
 router.use(cookieParser(), sameSiteOnly);
@@ -48,6 +49,21 @@ const upload = multer({
     /\.(csv|json|geojson)$/i.test(file.originalname)
       ? cb(null, true)
       : cb(Object.assign(new Error("Use a CSV, JSON or GeoJSON file"), { status: 400 })),
+});
+
+// ---- car values, repair prices and garages (the AutoDoctor tables) ----
+router.param("set", (req, res, next, set) => (carData.isSet(set) ? next() : res.status(404).json({ error: "Not found" })));
+router.get("/autodoctor", async (req, res) => res.json(await carData.summary()));
+router.get("/autodoctor/:set/template", (req, res) =>
+  res.type("text/csv").attachment(`${req.params.set}-template.csv`).send(carData.template(req.params.set)),
+);
+router.get("/autodoctor/:set/export", async (req, res) => {
+  const file = await carData.exportFile(req.params.set, req.query.format === "json" ? "json" : "csv");
+  res.type(file.type).attachment(`${req.params.set}-${new Date().toISOString().slice(0, 10)}.${file.ext}`).send(file.body);
+});
+router.post("/autodoctor/:set/import", upload.single("file"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+  res.json(await carData.importFile(req.params.set, req.file, { dryRun: req.body.dryRun === "true" }));
 });
 
 router.param("kind", (req, res, next, kind) =>

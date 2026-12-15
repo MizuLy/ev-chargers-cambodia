@@ -4,7 +4,7 @@ const { parseCsv } = require("./csv");
 const { badFile: createError } = require("./errors");
 const EV_CSV_HEADER = "name,lat,lng,plugs,open24h,hours,google_place_id,osm_id,operator,charger_type,power_kw,price_khr_per_kwh";
 const optionalText = (max = 500) => z.preprocess(
-  (v) => String(v ?? "").trim() || null,
+  (v) => String(v ?? "").trim().replace(/^'(?=[=+\-@])/, "") || null,
   z.string().max(max, "a text field is too long").nullable()
 );
 const optionalNumber = z.preprocess(

@@ -37,4 +37,14 @@ export function importStations(kind, file, { dryRun, removeMissing }) {
   return getJson(`/${kind}/import`, { method: "POST", body: form });
 }
 
+export const fetchDatasets = () => getJson("/autodoctor");
+export const importDataset = (set, file, { dryRun }) => {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("dryRun", String(dryRun));
+  return getJson(`/autodoctor/${set}/import`, { method: "POST", body: form });
+};
+export const downloadDataset = async (set, what) =>
+  (await request(what === "template" ? `/autodoctor/${set}/template` : `/autodoctor/${set}/export?format=${what}`)).blob();
+
 export const exportStations = async (kind) => (await request(`/${kind}/export`)).blob();
