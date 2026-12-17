@@ -1,5 +1,5 @@
 const { listModels, carValue, hasModel } = require("./autodoctor.service");
-const { diagnose } = require("./repair.service");
+const { diagnose, chat } = require("./repair.service");
 const { nearestGarages } = require("./garage.service");
 const { listRepairs, quickCheck } = require("./repair-catalog.service");
 
@@ -65,6 +65,42 @@ const diagnoseHandler = async (req, res) => {
   res.json({ ...result, garages: await nearestGarages(where.lat, where.lng, result.diagnosis.isEv) });
 };
 
+const chatHandler = async (req, res) => {
+  const message = String(req.body?.message || "").trim().slice(0, 1000);
+  const car = String(req.body?.car || "").trim().slice(0, 80);
+  let history = [];
+  try {
+    history = req.body?.history ? JSON.parse(req.body.history) : [];
+  } catch {
+    return res.status(400).json({ error: "history must be valid JSON" });
+  }
+  if (!Array.isArray(history)) return res.status(400).json({ error: "history must be an array" });
+  history = history
+    .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+    .slice(-12)
+    .map((item) => ({ role: item.role, text: String(item.text || "").slice(0, 1000) }));
+  const images = Array.isArray(req.files) ? req.files : [];
+  if (!message && !images.length && !history.length) {
+    return res.status(400).json({ error: "Send a photo or message first" });
+  }
+
+  let result;
+  try {
+    result = await chat({
+      message,
+      history,
+      car,
+      images: images.map((file) => ({ buffer: file.buffer, mimeType: file.mimetype })),
+    });
+  } catch (e) {
+    if (e.message !== "bad-model-output") console.error("chat failed:", e.message);
+    return res.status(502).json({ error: "AutoDoctor could not answer right now. Please try again." });
+  }
+  if (result.outOfScope) return res.json(result);
+  if (result.priceUnavailable) return res.json(result);
+  res.json({ ...result, garages: await nearestGarages(parseWhere(req.body).lat, parseWhere(req.body).lng, result.diagnosis.isEv) });
+};
+
 const repairsHandler = async (req, res) => {
   if (!req.query.model) return res.status(400).json({ error: "model is required" });
   const repairs = await listRepairs(String(req.query.model));
@@ -80,4 +116,4 @@ const quickCheckHandler = async (req, res) => {
   res.json(result);
 };
 
-module.exports = { carModelsHandler, carValueHandler, diagnoseHandler, repairsHandler, quickCheckHandler };
+module.exports = { carModelsHandler, carValueHandler, diagnoseHandler, chatHandler, repairsHandler, quickCheckHandler };

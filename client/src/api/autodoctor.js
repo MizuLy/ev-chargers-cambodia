@@ -25,6 +25,22 @@ export async function diagnoseRepair({ text, photo, pos, car }) {
   return body;
 }
 
+export async function chatRepair({ message, photos = [], history = [], pos, car }) {
+  const form = new FormData();
+  if (message) form.append("message", message);
+  if (car) form.append("car", car);
+  form.append("history", JSON.stringify(history));
+  photos.forEach((photo) => form.append("photos", photo));
+  if (pos) {
+    form.append("lat", pos[0]);
+    form.append("lng", pos[1]);
+  }
+  const res = await fetch(`${API}/api/autodoctor/chat`, { method: "POST", body: form });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+  return body;
+}
+
 // year is the first year of the chosen range, e.g. "2013" for "2013-2015"
 export const fetchCarValue = (model, year, condition) =>
   getJson(

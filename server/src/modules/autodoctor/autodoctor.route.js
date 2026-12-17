@@ -5,6 +5,7 @@ const {
   carModelsHandler,
   carValueHandler,
   diagnoseHandler,
+  chatHandler,
   repairsHandler,
   quickCheckHandler,
 } = require("./autodoctor.controller");
@@ -51,6 +52,12 @@ const upload = multer({
   fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp)$/.test(file.mimetype)),
 }).single("photo");
 
+const uploadPhotos = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 3 },
+  fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp)$/.test(file.mimetype)),
+}).array("photos", 3);
+
 const uploadPhoto = (req, res, next) =>
   upload(req, res, (err) => {
     if (!err) return next();
@@ -60,10 +67,21 @@ const uploadPhoto = (req, res, next) =>
       .json({ error: tooBig ? "Photo must be under 5 MB" : "Could not read the photo" });
   });
 
+const uploadChatPhotos = (req, res, next) =>
+  uploadPhotos(req, res, (err) => {
+    if (!err) return next();
+    const tooBig = err.code === "LIMIT_FILE_SIZE";
+    const tooMany = err.code === "LIMIT_UNEXPECTED_FILE";
+    res.status(400).json({
+      error: tooBig ? "Each photo must be under 5 MB" : tooMany ? "Send up to 3 photos at a time" : "Could not read the photos",
+    });
+  });
+
 router.get("/car-models", carModelsHandler);
 router.get("/car-value", carValueHandler);
 router.get("/repairs", repairsHandler);
 router.get("/quick-check", quickCheckHandler);
 router.post("/diagnose", aiLimits, uploadPhoto, diagnoseHandler);
+router.post("/chat", aiLimits, uploadChatPhotos, chatHandler);
 
 module.exports = router;
