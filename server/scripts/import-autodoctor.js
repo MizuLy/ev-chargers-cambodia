@@ -40,22 +40,7 @@ async function main() {
     });
   }
 
-  const garages = load("ppi_partner_garages.json");
-  for (const g of garages) {
-    const data = {
-      name: g.name,
-      khan: g.khan,
-      latitude: g.lat,
-      longitude: g.lng,
-      phone: g.phone,
-      evCertified: Boolean(g.ev_certified),
-      servesNormal: g.serves_normal !== false,
-      placeholder: Boolean(g.placeholder),
-    };
-    await prisma.partnerGarage.upsert({ where: { code: g.id }, update: data, create: { code: g.id, ...data } });
-  }
-
-  console.log(`Imported ${values.length} car values, ${repairs.length} repair benchmarks, ${garages.length} garages`);
+  console.log(`Imported ${values.length} car values and ${repairs.length} repair benchmarks`);
 }
 
 main()

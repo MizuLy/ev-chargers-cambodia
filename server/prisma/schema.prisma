@@ -76,17 +76,19 @@ model RepairBenchmark {
 model PartnerGarage {
   id           Int      @id @default(autoincrement())
   code         String   @unique
+  type         String   @default("garage")
+  province     String
   name         String
-  khan         String
-  latitude     Float
-  longitude    Float
-  phone        String
-  evCertified  Boolean  @default(false)
-  servesNormal Boolean  @default(true)
-  placeholder  Boolean  @default(true)
+  address      String?
+  phone        String?
+  mapUrl       String?
+  latitude     Float?
+  longitude    Float?
+  visible      Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  @@index([visible, latitude, longitude])
   @@map("partner_garages")
 }
 

@@ -3,6 +3,7 @@
 // Imported rows are real data (placeholder false) unless the file says otherwise.
 const { prisma } = require("../../libs/prisma");
 const { parseCsv } = require("./import/csv");
+const crypto = require("crypto");
 
 const MAX_ROWS = 5000;
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
@@ -19,6 +20,11 @@ const text = (raw, field, max = 120) => {
   return s;
 };
 const optionalText = (raw, field, max = 60) => cellText(raw, field).slice(0, max);
+const optionalNumber = (raw, field, min, max, what) => {
+  if (!cellText(raw, field)) return null;
+  return number(raw, field, min, max, what);
+};
+const normalizePhone = (value) => String(value || "").replace(/\s*[,/;]\s*/g, " / ").replace(/\s{2,}/g, " ").trim();
 
 const dollars = (raw, field) => {
   const s = cellText(raw, field).replace(/[,$\s]/g, "");
@@ -139,40 +145,51 @@ const SETS = {
   garages: {
     label: "Partner garages",
     model: () => prisma.partnerGarage,
-    orderBy: [{ code: "asc" }],
-    header: ["id", "name", "khan", "lat", "lng", "phone", "ev_certified", "serves_normal", "placeholder"],
-    example: ["G01", "Garage name", "Toul Kork", 11.5761, 104.8986, "012 345 678", "true", "true", "false"],
-    fields: ["name", "khan", "latitude", "longitude", "phone", "evCertified", "servesNormal", "placeholder"],
+    orderBy: [{ province: "asc" }, { name: "asc" }],
+    header: ["type", "province", "name", "address", "phone", "map_url", "lat", "lng", "visible"],
+    example: ["garage", "Phnom Penh", "Garage name", "Street address", "012 345 678", "https://maps.google.com/...", 11.5761, 104.8986, "yes"],
+    fields: ["type", "province", "name", "address", "phone", "mapUrl", "latitude", "longitude", "visible"],
     parse(raw) {
-      const code = text(raw, "id", 30);
+      const type = text(raw, "type", 40);
+      const province = text(raw, "province", 100);
+      const name = cellText(raw, "name") || cellText(raw, "name_en");
+      if (!name) throw new Error("name is missing");
+      if (name.length > 160) throw new Error("name is longer than 160 characters");
+      const address = optionalText(raw, "address", 300) || optionalText(raw, "address_en", 300) || null;
+      const rawPhone = optionalText(raw, "phone", 120);
+      const phone = normalizePhone(rawPhone) || null;
+      const mapUrl = optionalText(raw, "map_url", 500) || null;
+      const identityText = [type, province, name, address || "", rawPhone || "", mapUrl || ""].join("|").toLowerCase();
+      const code = `csv_${crypto.createHash("sha1").update(identityText).digest("hex")}`;
       return {
         key: code,
-        label: code,
+        label: name,
         where: { code },
         identity: { code },
         data: {
-          name: text(raw, "name", 120),
-          khan: text(raw, "khan", 80),
-          latitude: number(raw, "lat", 9.5, 15, "a latitude inside Cambodia (about 10 to 14.7)"),
-          longitude: number(raw, "lng", 102, 108, "a longitude inside Cambodia (about 102.3 to 107.7)"),
-          phone: optionalText(raw, "phone"),
-          evCertified: flag(raw, "ev_certified", false),
-          servesNormal: flag(raw, "serves_normal", true),
-          placeholder: flag(raw, "placeholder", false),
+          type,
+          province,
+          name,
+          address,
+          phone,
+          mapUrl,
+          latitude: optionalNumber(raw, "lat", 9.5, 15, "a latitude inside Cambodia"),
+          longitude: optionalNumber(raw, "lng", 102, 108, "a longitude inside Cambodia"),
+          visible: flag(raw, "visible", true),
         },
       };
     },
     keyOf: (r) => r.code,
     toRow: (r) => ({
-      id: r.code,
+      type: r.type,
+      province: r.province,
       name: r.name,
-      khan: r.khan,
+      address: r.address,
+      phone: r.phone,
+      map_url: r.mapUrl,
       lat: r.latitude,
       lng: r.longitude,
-      phone: r.phone,
-      ev_certified: r.evCertified,
-      serves_normal: r.servesNormal,
-      placeholder: r.placeholder,
+      visible: r.visible ? "yes" : "no",
     }),
   },
 };
@@ -275,7 +292,7 @@ async function summary() {
     Object.entries(SETS).map(async ([set, def]) => {
       const [total, sample, latest] = await Promise.all([
         def.model().count(),
-        def.model().count({ where: { placeholder: true } }),
+        def.fields.includes("placeholder") ? def.model().count({ where: { placeholder: true } }) : 0,
         def.model().findFirst({ orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }),
       ]);
       return { set, label: def.label, total, sample, updatedAt: latest?.updatedAt ?? null };
@@ -283,4 +300,9 @@ async function summary() {
   );
 }
 
-module.exports = { isSet, importFile, exportFile, template, summary };
+async function listRows(name, limit = 500) {
+  const set = SETS[name];
+  return (await set.model().findMany({ orderBy: set.orderBy, take: Math.min(Math.max(Number(limit) || 500, 1), 500) })).map(set.toRow);
+}
+
+module.exports = { isSet, importFile, exportFile, template, summary, listRows };

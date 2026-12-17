@@ -58,6 +58,7 @@ const upload = multer({
 // ---- car values, repair prices and garages (the AutoDoctor tables) ----
 router.param("set", (req, res, next, set) => (carData.isSet(set) ? next() : res.status(404).json({ error: "Not found" })));
 router.get("/autodoctor", async (req, res) => res.json(await carData.summary()));
+router.get("/autodoctor/:set/rows", async (req, res) => res.json(await carData.listRows(req.params.set, req.query.limit)));
 router.get("/autodoctor/:set/template", (req, res) =>
   res.type("text/csv").attachment(`${req.params.set}-template.csv`).send(carData.template(req.params.set)),
 );

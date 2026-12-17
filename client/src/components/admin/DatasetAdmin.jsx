@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { LuDownload, LuUpload } from "react-icons/lu";
-import { downloadDataset, fetchDatasets } from "../../api/admin";
+import { downloadDataset, fetchDatasetRows, fetchDatasets } from "../../api/admin";
 import DataImportDialog from "./DataImportDialog";
 import { DATASETS } from "./datasets";
 import { primary, secondary } from "./ui";
@@ -14,10 +14,13 @@ function save(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
+const cell = (value) => (Array.isArray(value) ? value.join("; ") : value ?? "");
+
 // import and export for one AutoDoctor table
 export default function DatasetAdmin({ set, onError }) {
   const info = DATASETS[set];
   const [stats, setStats] = useState(null);
+  const [rows, setRows] = useState([]);
   const [file, setFile] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +33,10 @@ export default function DatasetAdmin({ set, onError }) {
     [onError],
   );
   const load = useCallback(
-    () => fetchDatasets().then((all) => setStats(all.find((d) => d.set === set))).catch(fail),
+    () => Promise.all([fetchDatasets(), fetchDatasetRows(set)]).then(([all, data]) => {
+      setStats(all.find((d) => d.set === set));
+      setRows(data);
+    }).catch(fail),
     [set, fail],
   );
   useEffect(() => {
@@ -98,6 +104,24 @@ export default function DatasetAdmin({ set, onError }) {
         <button onClick={() => get("template", `${set}-template.csv`)} className="block min-h-11 font-semibold text-ink underline">
           Download a CSV template
         </button>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-line">
+        <div className="flex items-center justify-between gap-2 border-b border-line bg-paper px-3 py-2">
+          <h2 className="text-sm font-bold">Imported rows</h2>
+          <span className="text-xs text-muted">Showing {rows.length}{stats?.total > rows.length ? ` of ${stats.total}` : ""}</span>
+        </div>
+        <div className="max-h-[28rem] overflow-auto">
+          <table className="min-w-[960px] table-auto text-left text-xs">
+            <thead className="sticky top-0 bg-white text-muted">
+              <tr>{info.headers.map((header) => <th key={header} className="whitespace-nowrap border-b border-line px-3 py-2 font-semibold">{header}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => <tr key={row.id || `${row.name}-${index}`} className="border-b border-line align-top last:border-0">{info.headers.map((header) => <td key={header} className="max-w-64 whitespace-normal break-words px-3 py-2 leading-relaxed">{String(cell(row[header])).slice(0, 180)}</td>)}</tr>)}
+              {!rows.length && <tr><td colSpan={info.headers.length} className="px-3 py-6 text-center text-muted">No rows found.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {file && (

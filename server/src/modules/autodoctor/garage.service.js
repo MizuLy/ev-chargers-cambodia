@@ -8,11 +8,10 @@ const haversineKm = (lat1, lng1, lat2, lng2) => {
   return 2 * 6371 * Math.asin(Math.sqrt(a));
 };
 
-// a garage must be able to work on the car: EV cars need an EV-certified one, regular cars one that serves them.
-// Some garages do both. Results are then ordered by distance.
+// Only visible garages with both coordinates can be ordered by distance.
 const nearestGarages = async (lat, lng, isEv = false, limit = 3) => {
   const garages = await prisma.partnerGarage.findMany({
-    where: isEv ? { evCertified: true } : { servesNormal: true },
+    where: { visible: true, latitude: { not: null }, longitude: { not: null } },
   });
   return garages
     .map((g) => {
@@ -20,14 +19,12 @@ const nearestGarages = async (lat, lng, isEv = false, limit = 3) => {
       return {
         id: g.code,
         name: g.name,
-        khan: g.khan,
+        province: g.province,
+        address: g.address,
         phone: g.phone,
-        evCertified: g.evCertified,
-        servesNormal: g.servesNormal,
-        placeholder: g.placeholder,
         distanceKm,
         driveMins: Math.max(3, Math.round(distanceKm * 3.2)),
-        mapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${g.latitude},${g.longitude}`,
+        mapsUrl: g.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${g.latitude},${g.longitude}`,
       };
     })
     .sort((a, b) => a.distanceKm - b.distanceKm)

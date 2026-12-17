@@ -6,6 +6,7 @@
   "scripts": {
     "import:stations": "node scripts/import-stations.js",
     "import:autodoctor": "node scripts/import-autodoctor.js",
+    "import:garages": "node scripts/import-repair-garages.js",
     "create:admin": "node scripts/create-admin.js",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",

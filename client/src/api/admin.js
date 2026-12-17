@@ -38,6 +38,7 @@ export function importStations(kind, file, { dryRun, removeMissing }) {
 }
 
 export const fetchDatasets = () => getJson("/autodoctor");
+export const fetchDatasetRows = (set) => getJson(`/autodoctor/${set}/rows`);
 export const importDataset = (set, file, { dryRun }) => {
   const form = new FormData();
   form.append("file", file);
